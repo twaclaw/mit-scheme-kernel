@@ -114,7 +114,13 @@ class MitSchemeMagic(Magic):
         return line
 
     def post_process(self, retval):
-        res = retval.output.split("\n")
+        # An error is reported by returning an ExceptionWrapper, which has no
+        # `.output`. Hand it straight back so the failure is not swallowed.
+        output = getattr(retval, "output", None)
+        if output is None:
+            return retval
+
+        res = output.split("\n")
         for line in res:
             if line.strip():
                 if re.search(self.boxit_pattern, line):
